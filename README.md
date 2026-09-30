@@ -62,7 +62,7 @@ git clone https://github.com/baltej223/dukedb.git dukedb && cd dukedb && make co
 Store a value:
 
 ```bash
-curl -X PUT \
+curl -X POST \
 http://localhost:9000/put \
 -H "Content-Type: application/json" \
 -d '{"key":"name","value":"Duke"}'
