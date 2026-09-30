@@ -48,8 +48,6 @@ func HandleConnection(conn net.Conn, dispatch func(ParsedMessage)) {
 		return
 	}
 
-	dukelog.Printf("Raw Message:\n%s\n\n\n", raw)
-
 	parsed, err := Parse(raw)
 	if err != nil {
 		dukelog.Println("parse error:", err)
