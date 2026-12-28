@@ -31,6 +31,7 @@ DukeDB is a distributed key-value database built from scratch in Go, implementin
 
 In Progress:
 
+- [ ] Testing
 - [ ] Data migration / rebalancing
 - [ ] Persistence
 
@@ -217,6 +218,10 @@ For starting a node as a non seed node, it needs node id and address of a alread
 
 > [!NOTE]
 > `-delay` is optional, but recommended, cause the seed node might just have started, and might be initialising, at the moment, it can be anything between 2->10 (seconds)  
+
+## Running tests
+
+From the repository root, run `go test ./...` or `go test -race ./...` to check for data races.
 
 ## Contributing
 

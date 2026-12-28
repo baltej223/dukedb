@@ -201,7 +201,7 @@ func Serialize(msg Message) string {
 func Parse(raw string) (ParsedMessage, error) {
 	// type TheRequestsHavingPeers = GOSSIPMEMBERSHIP or JOIN_ACK
 
-	raw = strings.TrimSpace(raw)
+	raw = strings.TrimLeft(raw, " \t\r\n")
 
 	if raw == "" {
 		return ParsedMessage{}, errors.New("empty message")
@@ -217,6 +217,11 @@ func Parse(raw string) (ParsedMessage, error) {
 	headers := make(map[string]string)
 
 	for _, line := range lines[1:] {
+		// Preserve the separator for an empty base64 value, including the final header.
+		if strings.HasPrefix(line, "VALUE_BASE64 ") && strings.TrimSpace(line) == "VALUE_BASE64" {
+			headers["VALUE_BASE64"] = ""
+			continue
+		}
 		line = strings.TrimSpace(line)
 
 		if line == "" {
@@ -291,7 +296,7 @@ func Parse(raw string) (ParsedMessage, error) {
 			return ParsedMessage{}, err
 		}
 		msg.MembershipVersion = version
-		msg.Success = headers["SUCCESS"] == "false"
+		msg.Success = headers["SUCCESS"] == "true"
 
 	case GET_REDIRECT:
 		version, err := strconv.Atoi(headers["MEMBERSHIP_VERSION"])
@@ -301,7 +306,7 @@ func Parse(raw string) (ParsedMessage, error) {
 		msg.MembershipVersion = version
 		msg.SuggestedOwner = headers["SUGGESTED_OWNER"]
 		msg.SuggestedAddr = headers["SUGGESTED_ADDR"]
-		msg.Success = headers["SUCCESS"] == "false"
+		msg.Success = headers["SUCCESS"] == "true"
 
 	case PUT_ACK:
 		msg.Success = headers["SUCCESS"] == "true"
@@ -312,7 +317,7 @@ func Parse(raw string) (ParsedMessage, error) {
 			return ParsedMessage{}, err
 		}
 		msg.MembershipVersion = version
-		msg.Success = headers["SUCCESS"] == "false"
+		msg.Success = headers["SUCCESS"] == "true"
 
 	case PUT_REDIRECT:
 		version, err := strconv.Atoi(headers["MEMBERSHIP_VERSION"])
@@ -324,7 +329,7 @@ func Parse(raw string) (ParsedMessage, error) {
 		msg.SuggestedOwner = headers["SUGGESTED_OWNER"]
 		msg.SuggestedAddr = headers["SUGGESTED_ADDR"]
 
-		msg.Success = headers["SUCCESS"] == "false"
+		msg.Success = headers["SUCCESS"] == "true"
 
 	case JOIN_REJECT:
 		msg.Reason = headers["REASON"]
